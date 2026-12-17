@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "jobdash": {
+      "type": "http",
+      "url": "${JOBDASH_URL:-http://localhost:8420}/mcp",
+      "headers": { "Authorization": "Bearer ${JOBDASH_TOKEN:-not-set}" }
+    }
+  }
+}

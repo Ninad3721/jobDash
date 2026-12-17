@@ -1,0 +1,68 @@
+name: jobdash
+
+x-backend: &backend
+  build: ./backend
+  image: jobdash-backend
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql+psycopg://jobdash:${POSTGRES_PASSWORD:-jobdash}@db:5432/jobdash
+    SECRET_KEY: ${SECRET_KEY:-}
+    SETUP_TOKEN: ${SETUP_TOKEN:-}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8420}
+    TIMEZONE: ${TIMEZONE:-Asia/Kolkata}
+    DATA_DIR: /data
+  volumes:
+    - appdata:/data
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobdash
+      POSTGRES_DB: jobdash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobdash}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobdash -d jobdash"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    image: jobdash-web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8420}:80"
+      - "${BIND_ADDR:-127.0.0.1}:${HTTPS_PORT:-8443}:443"
+    volumes:
+      - caddydata:/data
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  dbdata:
+  appdata:
+  caddydata:

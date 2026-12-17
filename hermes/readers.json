@@ -1,0 +1,62 @@
+{
+  "_about": "How to read each site. Selectors are tried in order. If none match, 'link' (a pattern every job link on that site follows) is used to find the cards instead. Fix a broken site here; no code change needed.",
+  "linkedin_jobs": {
+    "url": "https://www.linkedin.com/jobs/search?keywords={role}&location={location}&f_TPR=r86400&sortBy=DD",
+    "remote_location": "India", "remote_extra": "&f_WT=2",
+    "card": ["ul.jobs-search__results-list > li", "div.base-search-card"],
+    "link": "/jobs/view/",
+    "fields": { "title": ["h3.base-search-card__title"], "company": ["h4.base-search-card__subtitle"], "location": [".job-search-card__location"], "posted": ["time@datetime"] },
+    "detail": [".show-more-less-html__markup", ".description__text"]
+  },
+  "linkedin_posts": {
+    "login": "https://www.linkedin.com/feed/", "signed_in": ["nav a[href*='/mynetwork']", "a[href*='/mynetwork/']"],
+    "url": "https://www.linkedin.com/search/results/content/?keywords={role}%20hiring%20{location}&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+    "remote_location": "remote",
+    "kind": "post",
+    "card": ["div[data-urn*='urn:li:activity']", "div[data-view-name='feed-full-update']", "div.feed-shared-update-v2"],
+    "link": "/feed/update/|/posts/",
+    "fields": { "text": [".update-components-text", "[data-testid='expandable-text-box']", ".feed-shared-text"], "poster_name": [".update-components-actor__title span[aria-hidden='true']", ".update-components-actor__name"], "poster_url": ["a.update-components-actor__meta-link@href", "a[href*='/in/']@href"] },
+    "id_attr": "data-urn", "id_url": "https://www.linkedin.com/feed/update/{id}/"
+  },
+  "x": {
+    "login": "https://x.com/home", "signed_in": ["a[data-testid='AppTabBar_Home_Link']", "a[data-testid='SideNav_NewTweet_Button']"],
+    "url": "https://x.com/search?q=%22hiring%22%20%22{role}%22%20{location}%20-filter%3Areplies&f=live",
+    "remote_location": "remote",
+    "kind": "post",
+    "card": ["article[data-testid='tweet']"],
+    "link": "/status/\\d+",
+    "fields": { "text": ["[data-testid='tweetText']"], "poster_name": ["[data-testid='User-Name'] span"], "poster_url": ["[data-testid='User-Name'] a@href"], "posted": ["time@datetime"] }
+  },
+  "naukri": {
+    "url": "https://www.naukri.com/{role_slug}-jobs-in-{location_slug}?experience={years}&jobAge=1",
+    "remote_url": "https://www.naukri.com/{role_slug}-jobs?experience={years}&jobAge=1&wfhType=2",
+    "card": [".srp-jobtuple-wrapper", "article.jobTuple"],
+    "link": "/job-listings-",
+    "fields": { "title": ["a.title"], "company": ["a.comp-name"], "location": [".locWdth"], "experience_text": [".expwdth"], "salary_text": [".sal-wrap span[title]"], "text": [".job-desc"], "tags": ["ul.tags-gt li"] }
+  },
+  "indeed": {
+    "url": "https://in.indeed.com/jobs?q={role}&l={location}&fromage=1&sort=date",
+    "card": ["div.job_seen_beacon"],
+    "link": "[?&]jk=",
+    "fields": { "title": ["h2.jobTitle span[title]", "h2.jobTitle"], "company": ["[data-testid='company-name']"], "location": ["[data-testid='text-location']"], "salary_text": [".salary-snippet-container"], "text": ["[data-testid='belowJobSnippet']", ".job-snippet"] }
+  },
+  "foundit": {
+    "url": "https://www.foundit.in/srp/results?query={role}&locations={location}&experienceRanges={years}~{years}&jobFreshness=1",
+    "card": [".srpResultCardContainer", ".cardContainer"],
+    "link": "/job/",
+    "fields": { "title": [".jobTitle", "h3"], "company": [".companyName"], "location": [".details.location", ".location"], "experience_text": [".experienceSalary .details"], "tags": [".skillDetails label"] }
+  },
+  "instahyre": {
+    "url": "https://www.instahyre.com/search-jobs/?designation={role}&jobLocations={location}&years={years}",
+    "card": [".employer-block", "[id^='employer-profile']"],
+    "link": "/job-\\d+",
+    "fields": { "title": [".employer-job-name", ".company-name"], "company": [".employer-company-name"], "location": [".employer-locations .info", ".employer-locations"], "tags": [".job-skills li", "ul.tags li"] }
+  },
+  "wellfound": {
+    "url": "https://wellfound.com/role/l/{role_slug}/{location_slug}",
+    "remote_url": "https://wellfound.com/role/r/{role_slug}",
+    "card": ["[data-testid='job-listing']", "[data-test='StartupResult']"],
+    "link": "/jobs/\\d+",
+    "fields": {}
+  }
+}

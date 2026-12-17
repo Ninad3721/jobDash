@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ p.name }}</title><style>
+@page { size: A4; margin: {{ margin }}mm; }
+* { box-sizing: border-box; }
+body { font-family: "Liberation Sans", "Noto Sans", sans-serif; font-size: {{ size }}pt; line-height: 1.36; color: #1c1f26; margin: 0; }
+h1 { font-size: 2em; margin: 0; letter-spacing: -.01em; }
+.head { color: #1b4fa0; font-weight: bold; margin: 1pt 0 3pt; }
+.contact { color: #4a5160; font-size: .94em; }
+h2 { font-size: 1.04em; color: #1b4fa0; border-bottom: .7pt solid #b9c8e0; margin: 1em 0 .4em; padding-bottom: 1.5pt; break-after: avoid; }
+p { margin: 0 0 .5em; }
+.entry { margin-bottom: .65em; }
+/* No floats or list markers: they are drawn out of order, which scrambles the text an ATS reads. */
+.row { break-after: avoid; display: flex; justify-content: space-between; gap: 12pt; }
+.row b { font-size: 1.02em; }
+.when { color: #4a5160; white-space: nowrap; }
+.point { margin: .15em 0 0 .95em; text-indent: -.75em; break-inside: avoid; }
+.letter p { margin-bottom: .9em; }
+a { color: inherit; text-decoration: none; }
+</style></head><body>
+<h1>{{ p.name }}</h1>
+{% if headline %}<div class="head">{{ headline }}</div>{% endif %}
+<div class="contact">{{ contact | join("  |  ") }}</div>
+{% if letter %}<div class="letter" style="margin-top:2em">{% for para in letter %}<p>{{ para }}</p>{% endfor %}</div>
+{% else %}
+{% if summary %}<h2>Summary</h2><p>{{ summary }}</p>{% endif %}
+{% if skills %}<h2>Skills</h2><p>{{ skills | join(", ") }}</p>{% endif %}
+{% for name, entries in sections %}<h2>{{ name }}</h2>
+{% for e in entries %}<div class="entry"><div class="row"><span><b>{{ e.title }}</b>{% if e.org %}, {{ e.org }}{% endif %}</span> <span class="when">{{ e.when }}</span></div>
+{% for b in e.bullets %}<div class="point">• {{ b }}</div>{% endfor %}</div>{% endfor %}{% endfor %}
+{% endif %}</body></html>
